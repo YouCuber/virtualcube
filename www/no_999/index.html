@@ -25,15 +25,18 @@
             width: 100vw;
         }
 
-        /* 上半分：キューブ */
+        /* 上半分：キューブ（横画面では縦長区画を中央に置く） */
         #canvasContainer {
             height: 40vh; /* 高さ40% */
-            width: 100%;
+            width: min(100vw, 56.25vh);
+            margin: 0 auto;
             background-color: #000;
         }
 
         /* 下半分：ボタン */
         #buttonContainer {
+            width: min(100vw, 56.25vh);
+            margin: 0 auto;
             height: 60vh; /* 高さ60% */
             background-color: #111;
             display: flex;

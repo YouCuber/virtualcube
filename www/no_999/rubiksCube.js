@@ -6,8 +6,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // --- 修正後：最初から「半分」を意識して作る ---
 
 // 1. まずサイズを計算しておく
-const width = window.innerWidth;
-const height = window.innerHeight / 2; // 「半分」であることを変数にする
+const width = Math.min(window.innerWidth, window.innerHeight * 0.5625);
+const height = window.innerHeight * 0.4; // 「半分」であることを変数にする
 
 const scene = new THREE.Scene();
 
@@ -868,16 +868,6 @@ if (resetCameraButton) {
     });
 }
 
-// ★ 修正箇所：ウィンドウリサイズ時のカメラ調整
-window.addEventListener('resize', () => {
-    const width = window.innerWidth;
-    const height = window.innerHeight * 0.4;
-
-    renderer.setSize(width, height);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-});
-
 // レイアウトを強制更新する関数
 function updateLayoutForce() {
     const width = window.innerWidth;
@@ -886,31 +876,21 @@ function updateLayoutForce() {
     const canvasContainer = document.getElementById('canvasContainer');
     const buttonContainer = document.getElementById('buttonContainer');
 
-    // 縦画面と横画面で表示を切り替えるロジック
-    if (height > width) { // 縦画面の場合
-        // 警告メッセージを非表示にする
-        if (warning) warning.style.display = 'none';
-        // キューブとボタンを表示する
-        if (canvasContainer) canvasContainer.style.display = 'block';
-        if (buttonContainer) buttonContainer.style.display = 'flex';
+    // 横画面でも縦長区画（幅は高さの56.25%まで）を中央に出す。警告は出さない。
+    if (warning) warning.style.display = 'none';
+    if (canvasContainer) canvasContainer.style.display = 'block';
+    if (buttonContainer) buttonContainer.style.display = 'flex';
 
-        const cubeHeight = Math.floor(height * 0.4);
-        
-        // CSSのvhに頼らず、ピクセル単位で高さを強制上書きする
-        if (canvasContainer) canvasContainer.style.height = cubeHeight + "px";
-        if (buttonContainer) buttonContainer.style.height = (height - cubeHeight) + "px";
+    const cubeHeight = Math.floor(height * 0.4);
+    const colWidth = Math.floor(Math.min(width, height * 0.5625));
 
-        renderer.setSize(width, cubeHeight);
-        camera.aspect = width / cubeHeight;
-        camera.updateProjectionMatrix();
-        renderer.render(scene, camera);
-    } else { // 横画面の場合
-        // 警告メッセージを表示する
-        if (warning) warning.style.display = 'flex';
-        // キューブとボタンを非表示にする
-        if (canvasContainer) canvasContainer.style.display = 'none';
-        if (buttonContainer) buttonContainer.style.display = 'none';
-    }
+    if (canvasContainer) canvasContainer.style.height = cubeHeight + "px";
+    if (buttonContainer) buttonContainer.style.height = (height - cubeHeight) + "px";
+
+    renderer.setSize(colWidth, cubeHeight);
+    camera.aspect = colWidth / cubeHeight;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
 }
 
 // レイアウト更新イベントリスナーを、関数の定義後にまとめて登録
