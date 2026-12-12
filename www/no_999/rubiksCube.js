@@ -938,6 +938,7 @@ if (scrambleButton) {
             seq.label = (seq.label || '') + face + (kind === 1 ? "'" : kind === 2 ? '2' : '') + ' ';
         }
         scrambleQueue = seq;
+        const sl = document.getElementById('scrambleLabel'); if (sl) sl.textContent = seq.label.trim();
         runScrambleQueue();
     });
 }
