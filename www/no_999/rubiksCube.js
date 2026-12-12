@@ -907,3 +907,39 @@ window.addEventListener('orientationchange', () => {
 
 // 初期起動時も実行（これが動かないと初期表示もおかしいはずなのだ）
 updateLayoutForce();
+
+// スクランブル：20手ランダム（同じ面の連続なし）。回転中は待って順に適用する。
+const SCRAMBLE_MOVES = {
+    U: rotateUpperFace, D: rotateDownFace, L: rotateLeftFace,
+    R: rotateRightFace, F: rotateFrontFace, B: rotateBackFace,
+};
+let scrambleQueue = [];
+function runScrambleQueue() {
+    if (scrambleQueue.length === 0) return;
+    if (isRotating) { setTimeout(runScrambleQueue, 50); return; }
+    const [face, clockwise] = scrambleQueue.shift();
+    SCRAMBLE_MOVES[face](clockwise);
+    setTimeout(runScrambleQueue, 50);
+}
+const scrambleButton = document.getElementById('scrambleButton');
+if (scrambleButton) {
+    scrambleButton.addEventListener('click', () => {
+        if (scrambleQueue.length > 0) return;
+        const faces = Object.keys(SCRAMBLE_MOVES);
+        const seq = [];
+        let last = '';
+        for (let i = 0; i < 20; i++) {
+            let face;
+            do { face = faces[Math.floor(Math.random() * faces.length)]; } while (face === last);
+            last = face;
+            const kind = Math.floor(Math.random() * 3); // 0:正 1:逆 2:180
+            if (kind === 2) { seq.push([face, true], [face, true]); }
+            else seq.push([face, kind === 0]);
+            seq.label = (seq.label || '') + face + (kind === 1 ? "'" : kind === 2 ? '2' : '') + ' ';
+        }
+        const el = document.getElementById('scrambleText');
+        if (el) el.textContent = seq.label.trim();
+        scrambleQueue = seq;
+        runScrambleQueue();
+    });
+}
